@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gardener of Paradise | 天堂园丁</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background: #f5e6c8;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            direction: ltr;
+            padding: 20px;
+            margin: 0;
+        }
+        h1 {
+            color: #5a3e1b;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #7a5a3a;
+            font-size: 16px;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .instructions {
+            background: #e8d5b8;
+            padding: 12px;
+            border-radius: 10px;
+            max-width: 500px;
+            margin: 0 auto 15px auto;
+            font-size: 14px;
+            color: #3d2b12;
+            line-height: 1.6;
+        }
+        #garden {
+            display: grid;
+            grid-template-columns: repeat(5, 72px);
+            gap: 6px;
+            justify-content: center;
+            margin: 15px auto;
+            width: fit-content;
+        }
+        .cell {
+            width: 72px;
+            height: 72px;
+            background: #d4b896;
+            border: 2px solid #8b6b4f;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            user-select: none;
+        }
+        .cell:hover {
+            transform: scale(1.05);
+            border-color: #5a3e1b;
+        }
+        .cell.water { background: #4a90d9; }
+        .cell.tree { background: #2d7d3a; }
+        .cell.building { background: #b8860b; }
+        .cell.wall { background: #a67c52; }
+        .cell.empty { background: #d4b896; }
+
+        #message {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px auto;
+            padding: 12px;
+            background: #fff3e0;
+            border-radius: 10px;
+            max-width: 550px;
+            min-height: 60px;
+            color: #3d2b12;
+            border: 1px solid #c9a87c;
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        button {
+            background: #5a3e1b;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #7a5a3a;
+            transform: scale(1.03);
+        }
+        button.reset {
+            background: #8b6b4f;
+        }
+        button.reset:hover {
+            background: #a67c52;
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 12px 0;
+            font-size: 14px;
+            color: #3d2b12;
+        }
+        .legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .legend .box {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            border: 1px solid #5a3e1b;
+        }
+        .footer {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #7a5a3a;
+        }
+        @media (max-width: 500px) {
+            #garden { grid-template-columns: repeat(5, 58px); gap: 4px; }
+            .cell { width: 58px; height: 58px; font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🌿 Gardener of Paradise 🌿</h1>
+    <div class="subtitle">天堂园丁</div>
+<div class="instructions">
+        <strong>English:</strong> Click any cell to place an element. Build your Persian garden!<br>
+        <strong>中文:</strong> 点击任意格子放置元素。建造你的波斯花园！
+    </div>
+
+    <div class="legend">
+        <span><span class="box" style="background:#d4b896;"></span> Empty / 空</span>
+        <span><span class="box" style="background:#4a90d9;"></span> 💧 Water / 水</span>
+        <span><span class="box" style="background:#2d7d3a;"></span> 🌳 Tree / 树</span>
+        <span><span class="box" style="background:#b8860b;"></span> 🏛️ Mansion / 宫殿</span>
+        <span><span class="box" style="background:#a67c52;"></span> 🧱 Wall / 墙</span>
+    </div>
+
+    <div id="garden"></div>
+
+    <div id="message">
+        🌟 Place the pool in the center! / 把水池放在中心！
+    </div>
+
+    <div class="btn-group">
+        <button onclick="checkGarden()">🌱 Check Garden / 检查花园</button>
+        <button class="reset" onclick="resetGarden()">🔄 Reset / 重置</button>
+    </div>
+
+    <div class="footer">
+        Persian Garden Game | 波斯花园游戏 — for A1 Sheet
+    </div>
+
+    <script>
+        const garden = document.getElementById('garden');
+        let cells = [];
+
+        // Create 5x5 grid
+        for (let i = 0; i < 25; i++) {
+            let cell = document.createElement('div');
+            cell.className = 'cell empty';
+            cell.dataset.index = i;
+            cell.dataset.type = 'empty';
+            cell.textContent = '';
+
+            cell.addEventListener('click', () => {
+                let type = prompt(
+                    '🌿 Choose an element / 选择元素:\n' +
+                    '1 - Water / 水 💧\n' +
+                    '2 - Tree / 树 🌳\n' +
+                    '3 - Mansion / 宫殿 🏛️\n' +
+                    '4 - Wall / 墙 🧱\n' +
+                    '5 - Empty / 空 (remove)'
+                );
+                if (type === '1') { setCell(cell, 'water', '💧'); }
+                else if (type === '2') { setCell(cell, 'tree', '🌳'); }
+                else if (type === '3') { setCell(cell, 'building', '🏛️'); }
+                else if (type === '4') { setCell(cell, 'wall', '🧱'); }
+                else if (type === '5') { setCell(cell, 'empty', ''); }
+                else { alert('Please choose 1-5 / 请选择 1-5'); }
+            });
+
+            garden.appendChild(cell);
+            cells.push(cell);
+        }
+
+        function setCell(cell, type, emoji) {
+            cell.className = 'cell ' + type;
+            cell.dataset.type = type;
+            cell.textContent = emoji;
+        }
+
+        function checkGarden() {
+            const center = cells[12];
+            const centerType = center.dataset.type;
+
+            // Count elements
+            let waterCount = 0, treeCount = 0, buildingCount = 0, wallCount = 0;
+            cells.forEach(c => {
+                if (c.dataset.type === 'water') waterCount++;
+                else if (c.dataset.type === 'tree') treeCount++;
+                else if (c.dataset.type === 'building') buildingCount++;
+                else if (c.dataset.type === 'wall') wallCount++;
+            });
+
+            let msg = '';
+
+            // Check center
+            if (centerType !== 'water') {
+                msg = '❌ ' +
+                    'The center must be WATER (the pool)! Click the center cell and choose 1. / ' +
+                    '中心必须是水（水池）！点击中心格子并选择 1。';
+                document.getElementById('message').innerHTML = msg;
+                return;
+            }
+
+            // Start building feedback
+            let score = 0;
+            let feedback = [];
+
+            // Center correct
+            score += 20;
+            feedback.push('✅ Center has water (pool) / 中心有水（水池）');
+
+            // At least 4 trees
+            if (treeCount >= 4) { score += 20; feedback.push('✅ Good number of trees / 树木数量不错'); }
+            else { feedback.push('⚠️ Add more trees (at least 4) / 多种些树（至少4棵）'); }
+
+            // At least 1 mansion
+            if (buildingCount >= 1) { score += 20; feedback.push('✅ You have a mansion / 你有宫殿'); }
+            else { feedback.push('⚠️ Add a mansion (building) / 添加一座宫殿'); }
+ // At least 2 walls
+            if (wallCount >= 2) { score += 20; feedback.push('✅ Walls protect the garden / 墙保护花园'); }
+            else { feedback.push('⚠️ Add some walls (at least 2) / 加一些墙（至少2面）'); }
+
+            // Water + trees together
+            if (waterCount >= 2 && treeCount >= 3) { score += 20; feedback.push('✅ Water and trees create paradise! / 水和树创造天堂！'); }
+            else { feedback.push('⚠️ Need both water and trees together / 水和树需要在一起'); }
+
+            // Final message
+            let result = '🌿 <strong>' + score + '/100</strong> — ';
+            if (score >= 80) {
+                result += '🎉 Perfect Persian Garden! You are a true Gardener of Paradise! / 完美的波斯花园！你是真正的天堂园丁！';
+            } else if (score >= 50) {
+                result += '🌱 Good start! Keep improving your garden. / 好的开始！继续完善你的花园。';
+            } else {
+                result += '🌵 Try again! Follow the Persian garden rules. / 再试一次！遵循波斯花园的规则。';
+            }
+
+            result += '<br><br>📋 ' + feedback.join(' | ');
+            document.getElementById('message').innerHTML = result;
+        }
+
+        function resetGarden() {
+            cells.forEach(cell => {
+                cell.className = 'cell empty';
+                cell.dataset.type = 'empty';
+                cell.textContent = '';
+            });
+            document.getElementById('message').innerHTML =
+                '🌿 Garden reset! Place the pool in the center. / 花园已重置！把水池放在中心。';
+        }
+    </script>
+
+</body>
+</html>
